@@ -111,6 +111,30 @@ RSpec.describe MeasurementsController do
     end
   end
 
+  describe 'GET #show' do
+    context 'when anonymous requests html' do
+      it 'is forbidden' do
+        get :show, params: { id: existing_measurement.id }
+        expect(response).to have_http_status(:forbidden)
+      end
+    end
+
+    context 'when anonymous requests json' do
+      it 'is allowed' do
+        get :show, params: { id: existing_measurement.id }, format: :json
+        expect(response).to have_http_status(:ok)
+      end
+    end
+
+    context 'when signed-in user requests html' do
+      it 'is allowed' do
+        sign_in user
+        get :show, params: { id: existing_measurement.id }
+        expect(response).to have_http_status(:ok)
+      end
+    end
+  end
+
   describe 'GET #new' do
     before do
       sign_in user

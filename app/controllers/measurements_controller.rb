@@ -17,6 +17,9 @@ class MeasurementsController < ApplicationController
   wrap_parameters include: attribute_names_to_be_wrapped, format: %i(json)
 
   before_action :authenticate_user!, only: %i(new create update destroy)
+  # Anonymous HTML crawling of individual measurement pages is the bulk of
+  # outbound traffic; JSON/CSV API access stays public.
+  before_action :forbid_anonymous_html, only: :show
 
   has_scope :captured_after
   has_scope :unit do |_controller, scope, value|
@@ -125,6 +128,13 @@ class MeasurementsController < ApplicationController
   end
 
   private
+
+  def forbid_anonymous_html
+    return unless request.format.html?
+    return if user_signed_in?
+
+    head :forbidden
+  end
 
   def measurement_params
     params.fetch(:measurement, {}).permit(
