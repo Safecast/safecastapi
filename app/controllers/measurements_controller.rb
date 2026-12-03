@@ -27,7 +27,16 @@ class MeasurementsController < ApplicationController
     scope.nearby_to(controller.params[:latitude], controller.params[:longitude], controller.params[:distance])
   end
   # XXX: Adding "NULLS LAST" slows database query.
-  has_scope :order
+  #has_scope :order
+  has_scope :order do |controller, scope, value|
+    sort_column = controller.params[:sort]
+    direction = value.to_s.downcase == 'desc' ? :desc : :asc
+    if sort_column.present? && Measurement.column_names.include?(sort_column)
+      scope.order(sort_column => direction)
+    else
+      scope
+    end
+  end
   has_scope :original_id do |_controller, scope, value|
     scope.where('original_id = :value OR id = :value', value: value)
   end
