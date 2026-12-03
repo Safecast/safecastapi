@@ -83,7 +83,11 @@ Rails.application.configure do
   # Set this to true and configure the email server for immediate delivery to raise delivery errors.
   config.action_mailer.raise_delivery_errors = false
 
-  config.action_mailer.delivery_method = :aws_sdk
+  #config.action_mailer.delivery_method = :aws_sdk
+  #config.action_mailer.delivery_method = :ses
+  #config.action_mailer.ses_options = { region: 'us-west-2' }
+  config.action_mailer.delivery_method = :ses_v2
+  config.action_mailer.ses_v2_settings = { region: 'us-west-2' }
 
   config.action_mailer.default_url_options = {
     host: ENV['DEFAULT_HOSTNAME'] || 'api.safecast.org',

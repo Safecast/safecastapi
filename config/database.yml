@@ -4,7 +4,8 @@ default: &default
   adapter: postgis
   encoding: unicode
   host: <%= ENV.fetch('DATABASE_HOST', 'localhost') %>
-  pool: 5
+#  pool: 5
+  pool: 62
   port: 5432
   postgis_extension: postgis
   postgis_schema: postgis
@@ -12,6 +13,8 @@ default: &default
   su_password: 
   su_username: safecast
   timeout: 5000
+  variables:
+    statement_timeout: '40s'
 
 development:
   <<: *default

@@ -1,10 +1,10 @@
 source 'https://rubygems.org'
 
-ruby '2.7.6'
+ruby '3.4.7'
 
-gem 'rails', '~> 6.0.6.1'
+gem 'rails', '~> 7.1.0'
 
-gem 'activerecord-postgis-adapter', '~> 6.0'
+gem 'activerecord-postgis-adapter', '~> 9.0'
 gem 'aws-sdk-elasticbeanstalk'
 gem 'aws-sdk-rails'
 gem 'aws-sdk-s3', require: false
@@ -76,3 +76,15 @@ group :test do
   gem 'spring-commands-rspec'
   gem 'webmock'
 end
+
+# add additional gems for Ruby 3.4.x
+gem 'mutex_m'
+gem 'ostruct'
+gem 'bigdecimal'
+gem 'drb'
+gem 'logger'
+gem 'csv'
+gem 'aws-sdk-ses'
+gem 'aws-actionmailer-ses', '~> 1.0'
+
+gem 'multi_json', '~> 1.15'

@@ -5,7 +5,6 @@ class IngestMeasurement # rubocop:disable Metrics/ClassLength
   include Elasticsearch::Model
 
   index_name 'ingest-measurements-*'
-  document_type '_doc'
 
   class << self # rubocop:disable Metrics/ClassLength
     def data_for(query)
