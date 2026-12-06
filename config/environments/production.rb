@@ -26,6 +26,13 @@ Rails.application.configure do
   # Apache or NGINX already handles this.
   config.public_file_server.enabled = true
 
+  # Compress text responses in the app. nginx gzip.conf is not taking effect on
+  # the Beanstalk instance, and ALB data transfer out is the largest cost line.
+  config.middleware.insert_before 0, Rack::Deflater, include: %w[
+    text/html text/plain text/css text/csv text/xml application/json
+    application/javascript application/xml application/vnd.google-earth.kml+xml image/svg+xml
+  ]
+
   # Compress CSS using a preprocessor.
   # config.assets.css_compressor = :sass
 
