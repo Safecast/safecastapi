@@ -15,6 +15,9 @@ default: &default
   timeout: 5000
   variables:
     statement_timeout: '40s'
+    # Rails 8 sends where("...?", value) as bind parameters. A generic plan then does not know e.g. the
+    # search distance and scans every match near a location before applying LIMIT, so always plan with values.
+    plan_cache_mode: force_custom_plan
 
 development:
   <<: *default
