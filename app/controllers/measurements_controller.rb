@@ -3,6 +3,16 @@
 class MeasurementsController < ApplicationController
   include SwaggerBlocks::Controllers::Measurements
 
+  # The whole response is built in memory, so one CSV request must not be able to select the entire table.
+  CSV_MAX_ROWS = 10_000
+
+  CSV_COLUMNS = {
+    'Captured Time' => :captured_at, 'Latitude' => :latitude, 'Longitude' => :longitude, 'Value' => :value,
+    'Unit' => :unit, 'Location Name' => :location_name, 'Device ID' => :device_id, 'MD5Sum' => :md5sum,
+    'Height' => :height, 'Surface' => :surface, 'Radiation' => :radiation, 'Uploaded Time' => :created_at,
+    'Loader ID' => :measurement_import_id
+  }.freeze
+
   class << self
     def attribute_names_to_be_wrapped
       names = Measurement.attribute_names
@@ -60,17 +70,12 @@ class MeasurementsController < ApplicationController
   respond_to :html, :json, :csv
 
   def index
-    # Don't delete these @filename and @streaming. They are for
-    # csvbuilder.
-    @filename = 'measurements.csv'
-    @streaming = true
+    return send_measurements_csv if request.format.csv?
 
     @measurements = apply_scopes(Measurement).includes(:measurement_import, :user)
 
     # In Kaminari page an per_page cannot be overriden
-    if request.format != :csv
-      @measurements = @measurements.page(params[:page]).per(params[:per_page]).without_count
-    end
+    @measurements = @measurements.page(params[:page]).per(params[:per_page]).without_count
 
     respond_with @measurements
   end
@@ -128,6 +133,18 @@ class MeasurementsController < ApplicationController
   end
 
   private
+
+  def send_measurements_csv
+    rows = (params[:limit].presence || params[:per_page].presence || CSV_MAX_ROWS).to_i.clamp(1, CSV_MAX_ROWS)
+    measurements = apply_scopes(Measurement).page(params[:page]).per(rows).without_count
+
+    csv = CSV.generate do |out|
+      out << CSV_COLUMNS.keys
+      measurements.each { |measurement| out << CSV_COLUMNS.values.map { |name| measurement.public_send(name) } }
+    end
+
+    send_data csv, type: 'text/csv; charset=utf-8', filename: 'measurements.csv'
+  end
 
   # Only explicit JSON is public (csv on #show is not supported). Anything else (html, or Accept: */* which
   # Rails maps to Mime::ALL and renders as html) is forbidden when anonymous. The body is a tiny
