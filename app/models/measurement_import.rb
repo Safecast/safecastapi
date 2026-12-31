@@ -14,6 +14,11 @@ class MeasurementImport < ApplicationRecord
 
   AVAILABLE_SUBTYPES = %w(None Drive Surface Cosmic).freeze
 
+  # rails_admin treats the Postgres enum column as a drop-down and needs the choices
+  def subtype_enum
+    AVAILABLE_SUBTYPES
+  end
+
   def set_default_values
     self.status ||= 'unprocessed'
     self.subtype = AVAILABLE_SUBTYPES[0] unless AVAILABLE_SUBTYPES.include?(subtype)
