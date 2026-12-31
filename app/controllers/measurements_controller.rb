@@ -130,12 +130,14 @@ class MeasurementsController < ApplicationController
   private
 
   # Only explicit JSON is public (csv on #show is not supported). Anything else (html, or Accept: */* which
-  # Rails maps to Mime::ALL and renders as html) is forbidden when anonymous.
+  # Rails maps to Mime::ALL and renders as html) is forbidden when anonymous. The body is a tiny
+  # sign-in prompt without the layout, so that crawlers cost little bandwidth.
   def forbid_anonymous_html
     return if request.format.json?
     return if user_signed_in?
 
-    head :forbidden
+    store_location_for(:user, request.fullpath) if request.format.html?
+    render 'sign_in_required', formats: :html, layout: false, content_type: 'text/html', status: :forbidden
   end
 
   def measurement_params

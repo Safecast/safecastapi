@@ -1,5 +1,9 @@
 en-US:
   measurements:
+    sign_in_required:
+      title: Sign in to view this measurement
+      explanation: To limit automated traffic, pages for single measurements are only shown to signed-in users.
+      sign_in: Sign in or register
     show:
       measurement: Measurement
       submitted_by: Submitted By
