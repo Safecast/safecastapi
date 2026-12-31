@@ -18,13 +18,13 @@ module Helpers
     user
   end
 
-  def api_get(*args)
-    get(*args)
+  def api_get(*args, **kwargs)
+    get(*args, **kwargs)
     ActiveSupport::JSON.decode(response.body)
   end
 
-  def api_post(*args)
-    post(*args)
+  def api_post(*args, **kwargs)
+    post(*args, **kwargs)
     ActiveSupport::JSON.decode(response.body)
   end
 end
