@@ -8,3 +8,5 @@ production:
   database: <%= ENV['DATABASE_NAME'] || 'safecast' %>
   username: <%= ENV['DATABASE_USERNAME'] || 'safecast' %>
   password: <%= ENV['DATABASE_PASSWORD'] %>
+  variables:
+    plan_cache_mode: force_custom_plan
