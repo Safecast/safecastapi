@@ -15,3 +15,9 @@ en-US:
       1m: 1m
       air: Air
       soil: Soil
+ja:
+  measurements:
+    sign_in_required:
+      title: この測定値を表示するにはサインインしてください
+      explanation: 自動アクセスを制限するため、個別の測定値のページはサインインしたユーザーのみ表示できます。
+      sign_in: サインインまたは登録

@@ -112,6 +112,20 @@ RSpec.describe MeasurementsController do
   end
 
   describe 'GET #show' do
+    context 'the refusal shown to anonymous visitors' do
+      render_views
+
+      it 'explains itself and links to sign in' do
+        get :show, params: { id: existing_measurement.id }
+        expect(response.body).to include('Sign in to view this measurement', '/users/sign_in')
+      end
+
+      it 'remembers the page to return to after sign in' do
+        get :show, params: { id: existing_measurement.id }
+        expect(session['user_return_to']).to be_present
+      end
+    end
+
     context 'when anonymous requests html' do
       it 'is forbidden' do
         get :show, params: { id: existing_measurement.id }
