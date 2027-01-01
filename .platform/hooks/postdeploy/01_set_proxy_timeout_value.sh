@@ -6,3 +6,7 @@ if [ -n "$VISIBILITY_TIMEOUT" ]; then
 else
   echo "proxy_read_timeout 600s;" > /etc/nginx/conf.d/web.conf
 fi
+
+# Make the running nginx pick up the generated config. Without this a replaced instance can
+# keep serving the stock nginx config, and every request to the app returns 404.
+nginx -t && systemctl reload nginx
