@@ -1,14 +1,15 @@
+<% prefix = action_name == 'index' ? 'list_' : '' %>
 <!DOCTYPE html>
 <html lang="<%= I18n.locale %>">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <title><%= t('.title') %></title>
+    <title><%= t(".#{prefix}title") %></title>
   </head>
   <body style="font-family: sans-serif; max-width: 32em; margin: 3em auto; padding: 0 1em;">
-    <h1><%= t('.title') %></h1>
-    <p><%= t('.explanation') %></p>
+    <h1><%= t(".#{prefix}title") %></h1>
+    <p><%= t(".#{prefix}explanation") %></p>
     <p><%= link_to t('.sign_in'), new_user_session_path, rel: 'nofollow' %></p>
   </body>
 </html>

@@ -13,6 +13,9 @@ class MeasurementsController < ApplicationController
     'Loader ID' => :measurement_import_id
   }.freeze
 
+  # Parameters that reorder or narrow a list, and so multiply the pages a crawler can walk.
+  CRAWLABLE_LIST_PARAMS = %i(order sort since until captured_after captured_before).freeze
+
   class << self
     def attribute_names_to_be_wrapped
       names = Measurement.attribute_names
@@ -30,6 +33,8 @@ class MeasurementsController < ApplicationController
   # Anonymous HTML crawling of individual measurement pages is the bulk of
   # outbound traffic; JSON/CSV API access stays public.
   before_action :forbid_anonymous_html, only: :show
+  # The same applies to lists: anonymous visitors get the plain first page only.
+  before_action :forbid_anonymous_list_crawl, only: :index
 
   has_scope :captured_after
   has_scope :unit do |_controller, scope, value|
@@ -155,6 +160,13 @@ class MeasurementsController < ApplicationController
 
     store_location_for(:user, request.fullpath) if request.format.html?
     render 'sign_in_required', formats: :html, layout: false, content_type: 'text/html', status: :forbidden
+  end
+
+  def forbid_anonymous_list_crawl
+    return if request.format.csv?
+    return unless params[:page].to_i > 1 || CRAWLABLE_LIST_PARAMS.any? { |name| params[name].present? }
+
+    forbid_anonymous_html
   end
 
   def measurement_params
