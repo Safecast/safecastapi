@@ -25,6 +25,65 @@ RSpec.describe BgeigieImport do
     end
   end
 
+  describe '#recover!' do
+    let(:bgeigie_import) { create_bgeigie_import('legacy_drive', user) }
+
+    def old_measurement(captured_at, value, import_id)
+      Fabricate(:measurement,
+        captured_at: captured_at, value: value, unit: 'cpm', measurement_import_id: import_id,
+        latitude: 35.640965, longitude: 139.720706666667)
+    end
+
+    before do
+      old_measurement('2011-04-23 21:51:38 UTC', 5, nil)
+      old_measurement('2011-04-23 21:51:43 UTC', 7, 0) # drive record which does not exist
+      bgeigie_import.process
+    end
+
+    it 'should read the legacy log format' do
+      expect(bgeigie_import.bgeigie_logs.count).to eq(3)
+    end
+
+    it 'should link existing measurements without creating new ones' do
+      expect { expect(bgeigie_import.recover!('Moderator')).to eq(2) }
+        .not_to change(Measurement, :count)
+      expect(Measurement.where(measurement_import_id: bgeigie_import.id).count).to eq(2)
+      expect(bgeigie_import).to be_approved
+    end
+
+    it 'should not take measurements from an existing drive' do
+      other = create_bgeigie_import('bgeigie', user)
+      Measurement.update_all(measurement_import_id: other.id)
+
+      expect(bgeigie_import.recover!('Moderator')).to eq(0)
+      expect(bgeigie_import).not_to be_approved
+    end
+
+    it 'should never create measurements from legacy logs' do
+      expect { bgeigie_import.finalize! }.not_to change(Measurement, :count)
+    end
+  end
+
+  describe 'approving a log which is already stored' do
+    let(:bgeigie_import) { create_bgeigie_import('bgeigie', user) }
+
+    before do
+      bgeigie_import.process
+      bgeigie_import.finalize!
+    end
+
+    it 'should not store readings twice with Fix Drive' do
+      expect { bgeigie_import.fixdrive! }.not_to change(Measurement, :count)
+    end
+
+    it 'should ask for recovery when the drive record is gone' do
+      Measurement.update_all(measurement_import_id: nil, md5sum: nil)
+
+      expect(bgeigie_import.needs_recovery?).to be(true)
+      expect { bgeigie_import.finalize! }.not_to change(Measurement, :count)
+    end
+  end
+
   describe '#process' do
     let(:bgeigie_import) do
       create_bgeigie_import(log_name, user)

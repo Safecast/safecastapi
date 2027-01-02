@@ -8,6 +8,7 @@ class BgeigieImport < MeasurementImport # rubocop:disable Metrics/ClassLength
   # - approved
   # - done
   include BgeigieImportState
+  include BgeigieImportRecovery
 
   validates :cities, presence: true, on: :update
   validates :credits, presence: true, on: :update
@@ -148,7 +149,7 @@ class BgeigieImport < MeasurementImport # rubocop:disable Metrics/ClassLength
      select #{user_id},cpm,'cpm', now(), now(), captured_at,
      #{id}, computed_location
      from bgeigie_logs WHERE
-     bgeigie_import_id = #{id}])
+     bgeigie_import_id = #{id} AND #{not_yet_stored_sql}])
   end
 
   def create_tmp_file # rubocop:disable Metrics/MethodLength
@@ -157,10 +158,10 @@ class BgeigieImport < MeasurementImport # rubocop:disable Metrics/ClassLength
       source.read.each_line do |line|
         next if line.first == '#'
         next if line.strip.blank?
-        next unless is_sane? line
+        next unless (row = to_csv_row(line))
 
         begin
-          file.write "#{line.strip},#{Digest::MD5.hexdigest(line.strip)}\n"
+          file.write "#{row},#{Digest::MD5.hexdigest(line.strip)}\n"
         rescue # rubocop:disable Style/RescueStandardError
           nil
         end
@@ -324,7 +325,7 @@ class BgeigieImport < MeasurementImport # rubocop:disable Metrics/ClassLength
       select #{user_id},cpm,'cpm', now(), now(), captured_at,
       #{id}, md5sum, computed_location
       from bgeigie_logs WHERE
-      bgeigie_import_id = #{id}])
+      bgeigie_import_id = #{id} AND #{not_yet_stored_sql}])
   end
 
   def update_counter_caches

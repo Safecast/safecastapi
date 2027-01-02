@@ -40,6 +40,10 @@
                   <%# when import has not been processed, moderator could process manually %>
                   <%= operation_button(@bgeigie_import, 'resolve', 'Resolve') %>
                 <%- end -%>
+                <%- if @bgeigie_import.processed? -%>
+                  <%# historical drives: link existing measurements, without creating new ones %>
+                  <%= operation_button(@bgeigie_import, 'recover') %>
+                <%- end -%>
               <%- end -%>
             <%- end -%>
           <%- elsif @bgeigie_import.user == current_user %>

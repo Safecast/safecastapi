@@ -6,7 +6,7 @@ class BgeigieImportsController < ApplicationController # rubocop:disable Metrics
   respond_to :html, :json
 
   before_action :authenticate_user!, only: %i(new create edit update destroy)
-  before_action :require_moderator, only: %i(approve fixdrive send_email resolve)
+  before_action :require_moderator, only: %i(approve fixdrive recover send_email resolve)
 
   has_scope :q do |_controller, scope, value|
     scope.filter_by_text_fields(value)
@@ -41,6 +41,8 @@ class BgeigieImportsController < ApplicationController # rubocop:disable Metrics
 
   def approve
     @bgeigie_import = BgeigieImport.find(params[:id])
+    return redirect_to @bgeigie_import, alert: t('.needs_recovery') if @bgeigie_import.needs_recovery?
+
     @bgeigie_import.approve!(current_user.name)
     redirect_to @bgeigie_import
   end
@@ -74,6 +76,12 @@ class BgeigieImportsController < ApplicationController # rubocop:disable Metrics
     redirect_to @bgeigie_import
   end
 
+  def recover
+    @bgeigie_import = BgeigieImport.find(params[:id])
+    linked = @bgeigie_import.recover!(current_user.name)
+    redirect_to @bgeigie_import, notice: t('.linked', count: linked)
+  end
+
   def process_button
     @bgeigie_import = scope.find(params[:id])
     @bgeigie_import.process
@@ -82,7 +90,7 @@ class BgeigieImportsController < ApplicationController # rubocop:disable Metrics
 
   def submit
     @bgeigie_import = scope.find(params[:id])
-    if @bgeigie_import.would_auto_approve
+    if @bgeigie_import.would_auto_approve && !@bgeigie_import.needs_recovery?
       @bgeigie_import.approve!('ZBot Auto Approving System')
     else
       @bgeigie_import.update_columns(status: 'submitted', rejected: false, rejected_by: nil)
