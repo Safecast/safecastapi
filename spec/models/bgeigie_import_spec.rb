@@ -29,9 +29,9 @@ RSpec.describe BgeigieImport do
     let(:bgeigie_import) { create_bgeigie_import('legacy_drive', user) }
 
     def old_measurement(captured_at, value, import_id)
-      Fabricate(:measurement,
-        captured_at: captured_at, value: value, unit: 'cpm', measurement_import_id: import_id,
-        latitude: 35.640965, longitude: 139.720706666667)
+      Fabricate(:measurement, captured_at: captured_at, value: value, unit: 'cpm',
+                              measurement_import_id: import_id,
+                              latitude: 35.640965, longitude: 139.720706666667)
     end
 
     before do
@@ -53,7 +53,7 @@ RSpec.describe BgeigieImport do
 
     it 'should not take measurements from an existing drive' do
       other = create_bgeigie_import('bgeigie', user)
-      Measurement.update_all(measurement_import_id: other.id)
+      Measurement.update_all(measurement_import_id: other.id) # rubocop:disable Rails/SkipsModelValidations
 
       expect(bgeigie_import.recover!('Moderator')).to eq(0)
       expect(bgeigie_import).not_to be_approved
@@ -77,7 +77,7 @@ RSpec.describe BgeigieImport do
     end
 
     it 'should ask for recovery when the drive record is gone' do
-      Measurement.update_all(measurement_import_id: nil, md5sum: nil)
+      Measurement.update_all(measurement_import_id: nil, md5sum: nil) # rubocop:disable Rails/SkipsModelValidations
 
       expect(bgeigie_import.needs_recovery?).to be(true)
       expect { bgeigie_import.finalize! }.not_to change(Measurement, :count)
