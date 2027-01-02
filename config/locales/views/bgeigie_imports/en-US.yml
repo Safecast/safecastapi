@@ -85,11 +85,19 @@ en-US:
       delete_this_import: Delete this Import
       confirm_delete: Confirm Delete
       about_to_delete: You are about to delete this log. This action cannot be undone.
+    approve:
+      needs_recovery: "These measurements are already in the database. Use Recover Drive instead of Approve."
+    recover:
+      linked:
+        zero: "No unlinked measurements match this log"
+        one: "Linked 1 existing measurement to this drive"
+        other: "Linked %{count} existing measurements to this drive"
     head:
       reject: Reject
       unreject: Unreject
       approve: Approve
       fixdrive: Fix Drive
+      recover: Recover Drive
       process_button: Process
       download_in_kml: Download in KML
       download_original_file: Download Original File
