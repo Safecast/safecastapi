@@ -70,23 +70,36 @@ module BgeigieImportRecovery
     match = LEGACY_LINE.match(line.strip)
     return unless match
 
-    year, month, day, hour, minute, second, cpm, lat, north_south, lng, east_west, quality, hdop, altitude = match.captures
-    return unless Date.valid_date?(year.to_i, month.to_i, day.to_i)
+    *date_and_time, cpm, lat, north_south, lng, east_west, quality, hdop, altitude = match.captures
+    captured_at = legacy_captured_at(date_and_time.map(&:to_i))
+    return unless captured_at
 
-    captured_at = format('%04d-%02d-%02d %02d:%02d:%02d', *[year, month, day, hour, minute, second].map(&:to_i))
     [LEGACY_DEVICE_TAG, nil, captured_at, cpm, nil, nil, 'A', lat, north_south, lng, east_west,
      altitude, 'A', hdop, quality].join(',')
+  end
+
+  # nil when the numbers are not a real date and time
+  def legacy_captured_at(parts)
+    return unless Date.valid_date?(*parts.first(3))
+
+    Time.utc(*parts).strftime('%F %T')
+  rescue ArgumentError
+    nil
   end
 
   # Logs of an old drive can still exist without their drive record, in which
   # case processing this upload skipped them as duplicates.
   def claim_orphaned_bgeigie_logs
-    md5sums = source.read.each_line.map { |line| Digest::MD5.hexdigest(line.strip) }
-    BgeigieLog.where(md5sum: md5sums)
-      .where.not(bgeigie_import_id: BgeigieImport.select(:id))
-      .or(BgeigieLog.where(md5sum: md5sums, bgeigie_import_id: nil))
-      .update_all(bgeigie_import_id: id)
+    # rubocop:disable Rails/SkipsModelValidations
+    orphaned_bgeigie_logs.update_all(bgeigie_import_id: id)
     update_column(:measurements_count, bgeigie_logs.count)
+    # rubocop:enable Rails/SkipsModelValidations
+  end
+
+  # Logs of lines in this file which belong to no drive
+  def orphaned_bgeigie_logs
+    logs = BgeigieLog.where(md5sum: source.read.each_line.map { |line| Digest::MD5.hexdigest(line.strip) })
+    logs.where.not(bgeigie_import_id: BgeigieImport.select(:id)).or(logs.where(bgeigie_import_id: nil))
   end
 
   # Old measurements have no usable md5sum, so match on time, value and place.
@@ -101,8 +114,11 @@ module BgeigieImportRecovery
   end
 
   def mark_as_recovered(moderator_name)
+    # Cities and credits, which validations require, are added afterwards
+    # rubocop:disable Rails/SkipsModelValidations
     update_columns(status: 'done', approved: true, approved_by: moderator_name,
                    rejected: false, rejected_by: nil)
+    # rubocop:enable Rails/SkipsModelValidations
     confirm_status(:measurements_added)
   end
 end
