@@ -41,6 +41,7 @@ Rails.application.routes.draw do # rubocop:disable Metrics/BlockLength
         patch :unreject
         patch :approve
         patch :fixdrive
+        patch :recover
         patch :process_button
         patch :send_email
         patch :contact_moderator
