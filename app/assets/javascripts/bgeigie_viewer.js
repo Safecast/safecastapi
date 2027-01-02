@@ -3526,7 +3526,7 @@ var MKS = (function()
         d += tr0 + cpm.toFixed(0) + td1 + s.BV_CPM_LABEL  + tr1;
 
         if (litcpm  != null) { d += tr0 + litcpm.toFixed(0)  + td1 + s.BV_LOG_CPM_LABEL  + tr1; }
-        if (litcp5s != null) { d += tr0 + litcp5s.toFixed(0) + td1 + s.BV_LOG_CP5S_LABEL + tr1; }
+        if (litcp5s != null && !isNaN(litcp5s)) { d += tr0 + litcp5s.toFixed(0) + td1 + s.BV_LOG_CP5S_LABEL + tr1; }
 
         d += tr0  + alt                   + td1w + s.BV_M_LABEL   + " " + s.BV_ALT_LABEL     + tr1;
         d += tr0  + deg                   + td1w + s.BV_DEG_LABEL + " " + s.BV_HEADING_LABEL + tr1;

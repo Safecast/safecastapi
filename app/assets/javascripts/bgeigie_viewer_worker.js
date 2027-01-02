@@ -161,6 +161,21 @@ self.SortByQuadKey = function (bmxs, bmys, bminzs, bcpms, btimes, balts, bdegs, 
 
 
 
+// Logs from before the $BMRDD format:
+// date,time,cpm,latitude,N/S,longitude,E/W,fix,satellites,hdop,altitude,gps device,type
+self.LEGACY_LINE = /^\d{4}-\d\d?-\d\d?,\d\d?:\d\d?:\d\d?, *\d+,[\d.]+,[NS],[\d.]+,[EW],\d,\d+,[\d.]+,-?[\d.]+,/;
+
+// Reorders a legacy line into the $BMRDD columns used below.  It has no 5-second count or checksum.
+self.LegacyToBGeigieColumns = function(data)
+{
+    var pad = function(x) { return ("0" + parseInt(x, 10)).slice(-2); };
+    var d = data[0].split("-");
+    var t = data[1].split(":");
+    var time = d[0] + "-" + pad(d[1]) + "-" + pad(d[2]) + "T" + pad(t[0]) + ":" + pad(t[1]) + ":" + pad(t[2]) + "Z";
+
+    return ["$LEGACY", "", time, data[2].trim(), "", "", "A", data[3], data[4], data[5], data[6], data[10], "A", data[9], data[7]];
+};
+
 // note that both a string (log) and arraybuffer (logbuffer) must be accepted as input for now
 // until the TextDeccoder is part of the offical W3C spec.  The function will polyfill, but
 // probably not very efficiently.
@@ -236,6 +251,8 @@ self.ParseLogFileToVectors = function(log, logbuffer, userData, isMoreFields, lo
     for (i=0; i<lines.length; i++)
     {
         data = lines[i] != null && lines[i].length > 0 ? lines[i].split(",") : null;
+        
+        if (data != null && self.LEGACY_LINE.test(lines[i])) data = self.LegacyToBGeigieColumns(data);
         
         if (data != null && data.length > 13)// && data[0] != "$BMRDD" && data[0] != "$BGRDD" && data[0] != "$BNRDD")
         {
@@ -383,7 +400,7 @@ self.ParseLogFileToVectors = function(log, logbuffer, userData, isMoreFields, lo
                         destlitcp5s[idx] = blitcp5s;
                         destvalids[idx]  = ((s_rnStatus  == "A"                    ? 1 : 0) << 2)
                                          | ((s_gpsStatus == "A"                    ? 1 : 0) << 1)
-                                         | ((IsValidChecksum(lines[i], s_checksum) ? 1 : 0)     );
+                                         | ((data[0] == "$LEGACY" || IsValidChecksum(lines[i], s_checksum) ? 1 : 0));
                     }//if
 
                     tile_u08[((destmys[idx] >>> 21) << 8) + (destmxs[idx]>>>21)] = 255;
