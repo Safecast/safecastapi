@@ -71,8 +71,10 @@ RSpec.configure do |config|
   end
 
   config.before(:suite) do
-    DatabaseCleaner.strategy = :truncation
-    DatabaseCleaner.clean_with(:truncation)
+    # spatial_ref_sys is PostGIS reference data, which spatial queries need
+    options = { except: %w(spatial_ref_sys) }
+    DatabaseCleaner.strategy = :truncation, options
+    DatabaseCleaner.clean_with(:truncation, options)
   end
 
   config.before(:each) do
